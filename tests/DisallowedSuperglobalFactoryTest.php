@@ -12,38 +12,38 @@ class DisallowedSuperglobalFactoryTest extends PHPStanTestCase
 {
 
 	/**
-	 * @param string $superglobal
-	 * @param class-string<ShouldNotHappenException>|null $exceptionClass
 	 * @throws ShouldNotHappenException
 	 */
-	#[DataProvider('superglobalsProvider')]
-	public function testNonSuperglobalInConfig(string $superglobal, string $superglobalQuoted, ?string $exceptionClass): void
+	public function testNonSuperglobalInConfig(): void
 	{
-		if ($exceptionClass) {
-			$this->expectException($exceptionClass);
-			$this->expectExceptionMessageMatches("~{$superglobalQuoted} is not a superglobal variable~");
-		} else {
-			$this->expectNotToPerformAssertions();
-		}
-		self::getContainer()->getByType(DisallowedSuperglobalFactory::class)->getDisallowedVariables([['superglobal' => $superglobal]]);
+		$this->expectException(ShouldNotHappenException::class);
+		$this->expectExceptionMessageMatches('~\$foo is not a superglobal variable~');
+		self::getContainer()->getByType(DisallowedSuperglobalFactory::class)->getDisallowedVariables([['superglobal' => '$foo']]);
+	}
+
+
+	#[DataProvider('superglobalsProvider')]
+	public function testSuperglobalInConfig(string $superglobal): void
+	{
+		$variables = self::getContainer()->getByType(DisallowedSuperglobalFactory::class)->getDisallowedVariables([['superglobal' => $superglobal]]);
+		$this->assertSame($superglobal, $variables[0]->getVariable());
 	}
 
 
 	/**
-	 * @return Generator<int, array{0:string, 1:string, class-string<ShouldNotHappenException>|null}>
+	 * @return Generator<int, array{0:string}>
 	 */
 	public static function superglobalsProvider(): Generator
 	{
-		yield ['$GLOBALS', '\$GLOBALS', null];
-		yield ['$_SERVER', '\$_SERVER', null];
-		yield ['$_GET', '\$_GET', null];
-		yield ['$_POST', '\$_POST', null];
-		yield ['$_FILES', '\$_FILES', null];
-		yield ['$_COOKIE', '\$_COOKIE', null];
-		yield ['$_SESSION', '\$_SESSION', null];
-		yield ['$_REQUEST', '\$_REQUEST', null];
-		yield ['$_ENV', '\$_ENV', null];
-		yield ['$foo', '\$foo', ShouldNotHappenException::class];
+		yield ['$GLOBALS'];
+		yield ['$_SERVER'];
+		yield ['$_GET'];
+		yield ['$_POST'];
+		yield ['$_FILES'];
+		yield ['$_COOKIE'];
+		yield ['$_SESSION'];
+		yield ['$_REQUEST'];
+		yield ['$_ENV'];
 	}
 
 
