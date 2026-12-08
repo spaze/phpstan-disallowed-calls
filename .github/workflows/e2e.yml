@@ -13,12 +13,12 @@ jobs:
         include:
           -
             repo: spaze/michalspacek.cz
-            php-version: "8.5"
+            php-version: "8.6"
             run: make --directory=app phpstan
             composer-params: --working-dir=dev-tools
           -
             repo: spaze/security-txt
-            php-version: "8.5"
+            php-version: "8.6"
             run: composer phpstan
 
     env:
